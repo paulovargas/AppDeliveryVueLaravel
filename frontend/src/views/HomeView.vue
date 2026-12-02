@@ -11,7 +11,7 @@
                   :description="`${menu.description}`"
                   :price="`${menu.price}`"
                   :category="`${menu.category}`"
-                  :image="'http://localhost:8000' + `${menu.image}`"
+                  :image="`${backendUrl}${menu.image}`"
       />
       </div>  
       </div>  
@@ -31,6 +31,7 @@ export default {
   data() {
     return {
       menus: {},
+      backendUrl: import.meta.env.VITE_BACKEND_URL || 'http://localhost:8000',
     };
   },
   mounted() {    
