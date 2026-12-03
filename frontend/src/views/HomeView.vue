@@ -1,15 +1,28 @@
-<script setup>
+﻿<script setup>
 import { computed, onMounted, ref } from 'vue'
 import api from '../services/http'
 
+const props = defineProps({
+  searchTerm: { type: String, default: '' },
+  onAddToCart: { type: Function, default: () => {} },
+})
+
 const menus = ref([])
+const selectedCategory = ref('Todas')
 const loading = ref(true)
 const errorMessage = ref('')
 const backendUrl = (import.meta.env.VITE_BACKEND_URL || 'http://localhost:8000').replace(/\/$/, '')
 
+const categories = computed(() => ['Todas', ...new Set(menus.value.map((menu) => menu.category).filter(Boolean))])
+const filteredMenus = computed(() => menus.value.filter((menu) => {
+  const matchesCategory = selectedCategory.value === 'Todas' || menu.category === selectedCategory.value
+  const query = props.searchTerm.trim().toLocaleLowerCase('pt-BR')
+  const matchesSearch = !query || `${menu.title} ${menu.description || ''} ${menu.category || ''}`.toLocaleLowerCase('pt-BR').includes(query)
+  return matchesCategory && matchesSearch
+}))
 const menuCountLabel = computed(() => {
   if (menus.value.length === 0) return 'Novidades fresquinhas chegando por aqui'
-  return `${menus.value.length} ${menus.value.length === 1 ? 'opção deliciosa' : 'opções deliciosas'} feitas hoje`
+  return `${filteredMenus.value.length} ${filteredMenus.value.length === 1 ? 'opção deliciosa' : 'opções deliciosas'} para você`
 })
 
 function imageUrl(path) {
@@ -61,6 +74,18 @@ onMounted(loadMenus)
         <span class="section-note">Ingredientes selecionados diariamente ✳</span>
       </div>
 
+      <div v-if="!loading && !errorMessage && menus.length" class="category-list" aria-label="Filtrar por categoria">
+        <button
+          v-for="category in categories"
+          :key="category"
+          class="category-chip"
+          :class="{ 'category-chip--active': selectedCategory === category }"
+          type="button"
+          :aria-pressed="selectedCategory === category"
+          @click="selectedCategory = category"
+        >{{ category }}</button>
+      </div>
+
       <div v-if="loading" class="catalog-state" role="status" aria-live="polite">
         <div>
           <div class="catalog-state__icon" aria-hidden="true">🥬</div>
@@ -86,8 +111,16 @@ onMounted(loadMenus)
         </div>
       </div>
 
+      <div v-else-if="filteredMenus.length === 0" class="catalog-state">
+        <div>
+          <div class="catalog-state__icon" aria-hidden="true">🔎</div>
+          <h3>Nenhum prato encontrado</h3>
+          <p>Tente outro termo ou escolha uma categoria diferente.</p>
+        </div>
+      </div>
+
       <div v-else class="menu-grid">
-        <article v-for="menu in menus" :key="menu.id" class="menu-card">
+        <article v-for="menu in filteredMenus" :key="menu.id" class="menu-card">
           <div class="menu-card__image">
             <img v-if="menu.image" :src="imageUrl(menu.image)" :alt="menu.title" loading="lazy">
             <span v-else class="menu-card__placeholder" aria-hidden="true">🍽️</span>
@@ -98,7 +131,7 @@ onMounted(loadMenus)
             <p class="menu-card__description">{{ menu.description || 'Preparado com ingredientes frescos e muito carinho.' }}</p>
             <div class="menu-card__footer">
               <span class="menu-card__price">{{ Number(menu.price || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) }}</span>
-              <button class="menu-card__add" type="button" :aria-label="`Adicionar ${menu.title} ao pedido`">+</button>
+              <button class="menu-card__add" type="button" :aria-label="`Adicionar ${menu.title} ao pedido`" @click="props.onAddToCart(menu)">+</button>
             </div>
           </div>
         </article>

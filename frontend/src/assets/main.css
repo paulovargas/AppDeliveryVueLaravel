@@ -69,6 +69,130 @@
   gap: 15px;
 }
 
+.search-box {
+  display: flex;
+  width: 190px;
+  height: 42px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 11px;
+  border: 1px solid var(--color-line);
+  border-radius: 13px;
+  color: var(--color-muted);
+  background: #fff;
+}
+
+.search-box > span {
+  font-size: 19px;
+}
+
+.search-box input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  color: var(--color-ink);
+  background: transparent;
+  font-size: 12px;
+}
+
+.search-box input:focus-visible {
+  outline: 0;
+}
+
+.cart-panel {
+  width: min(390px, calc(100vw - 32px));
+  position: fixed;
+  z-index: 5;
+  top: 94px;
+  right: max(32px, calc((100vw - 1240px) / 2));
+  padding: 23px;
+  border: 1px solid var(--color-line);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 18px 55px rgba(20, 45, 30, 0.18);
+}
+
+.cart-panel__heading,
+.cart-panel__total,
+.cart-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cart-panel__heading h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.cart-panel__close {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--color-cream);
+  font-size: 22px;
+}
+
+.cart-panel__empty {
+  margin: 23px 0 5px;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.cart-item {
+  gap: 12px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.cart-item__details {
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+}
+
+.cart-item__details span {
+  color: var(--color-green);
+  font-weight: 700;
+}
+
+.quantity-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.quantity-control button {
+  width: 27px;
+  height: 27px;
+  border: 1px solid var(--color-line);
+  border-radius: 9px;
+  color: var(--color-green);
+  background: #fff;
+  font-size: 17px;
+}
+
+.cart-panel__total {
+  padding: 17px 0;
+  font-size: 14px;
+}
+
+.cart-panel__total strong {
+  color: var(--color-green);
+  font-family: var(--font-display);
+  font-size: 18px;
+}
+
+.cart-panel__checkout {
+  width: 100%;
+}
+
 .location-chip {
   display: flex;
   align-items: center;
@@ -258,6 +382,36 @@
 
 .catalog {
   padding: 51px 0 80px;
+}
+
+.category-list {
+  display: flex;
+  overflow-x: auto;
+  gap: 9px;
+  margin: -3px 0 24px;
+  padding-bottom: 3px;
+  scrollbar-width: none;
+}
+
+.category-list::-webkit-scrollbar {
+  display: none;
+}
+
+.category-chip {
+  flex: 0 0 auto;
+  padding: 9px 15px;
+  border: 1px solid var(--color-line);
+  border-radius: 30px;
+  color: #68746c;
+  background: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.category-chip--active {
+  border-color: var(--color-green);
+  color: #fff;
+  background: var(--color-green);
 }
 
 .section-heading {
@@ -467,6 +621,10 @@
     display: none;
   }
 
+  .search-box {
+    width: min(42vw, 185px);
+  }
+
   .hero {
     min-height: 475px;
     margin-top: 18px;
@@ -568,5 +726,10 @@
   .site-footer__inner {
     gap: 10px;
     flex-direction: column;
+  }
+
+  .cart-panel {
+    top: 79px;
+    right: 12px;
   }
 }
