@@ -1,71 +1,108 @@
-<template>
-  <DeliveryComponent>
-    <div class="content-pages">
-      <h1 class="p-2">Cardápio</h1>
-        <div class="row m-3 mr-0">
-          <slot>
-            <div class="row col page">
-              <div class="col mt-3" v-for="menu in menus" :key="menu.id">
-                <CardsMenuInitComponent
-                  :title="`${menu.title}`"
-                  :description="`${menu.description}`"
-                  :price="`${menu.price}`"
-                  :category="`${menu.category}`"
-                  :image="`${backendUrl}${menu.image}`"
-      />
-      </div>  
-      </div>  
-       </slot>      
-    </div>
-    </div>
-  </DeliveryComponent>
-</template>
+<script setup>
+import { computed, onMounted, ref } from 'vue'
+import api from '../services/http'
 
-<script>
-import api from "../services/http";
-import DeliveryComponent from "../components/DeliveryComponent.vue";
-import CardsMenuInitComponent from "../components/CardsMenuInitComponent.vue";
+const menus = ref([])
+const loading = ref(true)
+const errorMessage = ref('')
+const backendUrl = (import.meta.env.VITE_BACKEND_URL || 'http://localhost:8000').replace(/\/$/, '')
 
-export default {
-  name: "HomeComponent",
-  data() {
-    return {
-      menus: {},
-      backendUrl: import.meta.env.VITE_BACKEND_URL || 'http://localhost:8000',
-    };
-  },
-  mounted() {    
-    this.getMenus();
-  },
-  methods: {
-    getMenus() {
-      api
-      .get("/menus")
-      .then((res) => {
-        this.menus = res.data;
-      })
-      .catch((error) => {
-        console.log(error)
-      });
-    },
-  },
-  components: {
-    DeliveryComponent,
-    CardsMenuInitComponent,
-  },
-};
+const menuCountLabel = computed(() => {
+  if (menus.value.length === 0) return 'Novidades fresquinhas chegando por aqui'
+  return `${menus.value.length} ${menus.value.length === 1 ? 'opção deliciosa' : 'opções deliciosas'} feitas hoje`
+})
+
+function imageUrl(path) {
+  if (!path) return ''
+  if (/^https?:\/\//i.test(path)) return path
+  return `${backendUrl}${path.startsWith('/') ? '' : '/'}${path}`
+}
+
+async function loadMenus() {
+  loading.value = true
+  errorMessage.value = ''
+
+  try {
+    const { data } = await api.get('/menus')
+    menus.value = Array.isArray(data) ? data : []
+  } catch {
+    errorMessage.value = 'Não foi possível carregar o cardápio agora. Confira sua conexão com a cozinha e tente novamente.'
+  } finally {
+    loading.value = false
+  }
+}
+
+onMounted(loadMenus)
 </script>
-<style scoped>
-.page {
-  width: 90%;
-  position: absolute;
-  bottom: 0;
-  top: 130px;
-  overflow: auto;
-  margin-top: 85px;
-  flex-wrap: wrap;
-}
-.card{
-  justify-content: center;
-}
-</style>
+
+<template>
+  <div class="shell">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero__content">
+        <p class="eyebrow">Da nossa cozinha para sua casa</p>
+        <h1 id="hero-title">Sabor de casa, do jeitinho que você gosta.</h1>
+        <p class="hero__description">Ingredientes frescos, receitas cheias de afeto e aquele tempero que transforma qualquer dia.</p>
+        <a class="hero__button" href="#cardapio">Explorar o cardápio <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="hero__art" aria-hidden="true">
+        <span class="hero__sparkle hero__sparkle--one">✳</span>
+        <span class="hero__plate">🥗</span>
+        <span class="hero__sparkle hero__sparkle--two">✦</span>
+      </div>
+    </section>
+
+    <section id="cardapio" class="catalog" aria-labelledby="catalog-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow" style="color: var(--color-green); margin-bottom: 8px">Feito na hora, com carinho</p>
+          <h2 id="catalog-title">Nosso cardápio</h2>
+          <p>{{ menuCountLabel }}</p>
+        </div>
+        <span class="section-note">Ingredientes selecionados diariamente ✳</span>
+      </div>
+
+      <div v-if="loading" class="catalog-state" role="status" aria-live="polite">
+        <div>
+          <div class="catalog-state__icon" aria-hidden="true">🥬</div>
+          <h3>Preparando nosso cardápio</h3>
+          <p>Estamos buscando as opções fresquinhas de hoje.</p>
+        </div>
+      </div>
+
+      <div v-else-if="errorMessage" class="catalog-state" role="alert">
+        <div>
+          <div class="catalog-state__icon" aria-hidden="true">🍲</div>
+          <h3>A cozinha está fora do ar</h3>
+          <p>{{ errorMessage }}</p>
+          <button class="primary-button" style="margin-top: 18px" type="button" @click="loadMenus">Tentar novamente</button>
+        </div>
+      </div>
+
+      <div v-else-if="menus.length === 0" class="catalog-state">
+        <div>
+          <div class="catalog-state__icon" aria-hidden="true">🧑‍🍳</div>
+          <h3>Estamos preparando novidades</h3>
+          <p>Nosso cardápio ainda está sendo montado. Volte em breve para descobrir os sabores da casa.</p>
+        </div>
+      </div>
+
+      <div v-else class="menu-grid">
+        <article v-for="menu in menus" :key="menu.id" class="menu-card">
+          <div class="menu-card__image">
+            <img v-if="menu.image" :src="imageUrl(menu.image)" :alt="menu.title" loading="lazy">
+            <span v-else class="menu-card__placeholder" aria-hidden="true">🍽️</span>
+            <span v-if="menu.category" class="menu-card__category">{{ menu.category }}</span>
+          </div>
+          <div class="menu-card__body">
+            <h3>{{ menu.title }}</h3>
+            <p class="menu-card__description">{{ menu.description || 'Preparado com ingredientes frescos e muito carinho.' }}</p>
+            <div class="menu-card__footer">
+              <span class="menu-card__price">{{ Number(menu.price || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) }}</span>
+              <button class="menu-card__add" type="button" :aria-label="`Adicionar ${menu.title} ao pedido`">+</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </div>
+</template>
