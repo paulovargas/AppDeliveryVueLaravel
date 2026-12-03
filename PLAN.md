@@ -28,5 +28,5 @@ Transformar o frontend Vue 3 existente em uma experiência pública de delivery 
 - [x] Etapa 1 — base visual e catálogo (build de produção aprovado).
 - [x] Etapa 2 — busca, filtros e carrinho (build de produção aprovado).
 - [x] Etapa 3 — solicitação de reserva (build de produção aprovado).
-- [ ] Etapa 4 — acabamento e documentação.
-- Próxima ação: implementar a etapa 4 — acabamento e documentação.
+- [x] Etapa 4 — acabamento e documentação (build de produção aprovado).
+- Próxima ação: revisar o histórico e reportar as entregas.

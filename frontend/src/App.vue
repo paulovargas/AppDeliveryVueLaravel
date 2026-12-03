@@ -3,7 +3,16 @@ import { computed, ref, watch } from 'vue'
 import { RouterLink, RouterView } from 'vue-router'
 
 const searchTerm = ref('')
-const cartItems = ref(JSON.parse(localStorage.getItem('delivery-cart') || '[]'))
+function readCart() {
+  try {
+    const savedCart = JSON.parse(localStorage.getItem('delivery-cart') || '[]')
+    return Array.isArray(savedCart) ? savedCart : []
+  } catch {
+    return []
+  }
+}
+
+const cartItems = ref(readCart())
 const cartOpen = ref(false)
 const cartCount = computed(() => cartItems.value.reduce((total, item) => total + item.quantity, 0))
 const cartTotal = computed(() => cartItems.value.reduce((total, item) => total + item.price * item.quantity, 0))
@@ -38,7 +47,7 @@ watch(cartItems, (items) => localStorage.setItem('delivery-cart', JSON.stringify
 
       <nav class="nav-links" aria-label="Navegação principal">
         <RouterLink to="/">Cardápio</RouterLink>
-        <a href="#sobre">Nossa cozinha</a>
+        <RouterLink to="/sobre">Nossa cozinha</RouterLink>
       </nav>
 
       <div class="nav-actions">
@@ -51,8 +60,8 @@ watch(cartItems, (items) => localStorage.setItem('delivery-cart', JSON.stringify
           <input v-model="searchTerm" type="search" placeholder="Buscar no cardápio" aria-label="Buscar no cardápio">
         </label>
         <button class="icon-button" type="button" aria-label="Abrir carrinho" :aria-expanded="cartOpen" @click="cartOpen = !cartOpen">
-          <span aria-hidden="true">♧</span>
-          <span class="icon-button__badge">{{ cartCount }}</span>
+          <span aria-hidden="true">🛍</span>
+          <span class="icon-button__badge" aria-live="polite">{{ cartCount }}</span>
         </button>
       </div>
     </div>
@@ -60,7 +69,7 @@ watch(cartItems, (items) => localStorage.setItem('delivery-cart', JSON.stringify
 
   <aside v-if="cartOpen" class="cart-panel" aria-label="Seu pedido">
     <div class="cart-panel__heading">
-      <div><p class="eyebrow" style="color: var(--color-green); margin-bottom: 4px">Seu pedido</p><h2>Na sacola</h2></div>
+      <div><p class="eyebrow" style="color: var(--color-green); margin-bottom: 4px">Sua sacola</p><h2>Itens escolhidos</h2></div>
       <button class="cart-panel__close" type="button" aria-label="Fechar carrinho" @click="cartOpen = false">×</button>
     </div>
     <p v-if="cartItems.length === 0" class="cart-panel__empty">Sua sacola está vazia. Escolha algo gostoso no cardápio.</p>
@@ -73,7 +82,7 @@ watch(cartItems, (items) => localStorage.setItem('delivery-cart', JSON.stringify
       </div>
     </div>
     <div v-if="cartItems.length" class="cart-panel__total"><span>Subtotal</span><strong>{{ formatPrice(cartTotal) }}</strong></div>
-    <a v-if="cartItems.length" class="primary-button cart-panel__checkout" href="#reservar" @click="cartOpen = false">Solicitar uma reserva <span aria-hidden="true">→</span></a>
+    <a v-if="cartItems.length" class="primary-button cart-panel__checkout" href="#reservar" @click="cartOpen = false">Solicitar reserva <span aria-hidden="true">→</span></a>
     <p v-if="cartItems.length" class="cart-panel__notice">A reserva não envia nem registra os itens da sacola.</p>
   </aside>
 
