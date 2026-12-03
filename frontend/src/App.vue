@@ -73,7 +73,8 @@ watch(cartItems, (items) => localStorage.setItem('delivery-cart', JSON.stringify
       </div>
     </div>
     <div v-if="cartItems.length" class="cart-panel__total"><span>Subtotal</span><strong>{{ formatPrice(cartTotal) }}</strong></div>
-    <a v-if="cartItems.length" class="primary-button cart-panel__checkout" href="#finalizar">Continuar pedido <span aria-hidden="true">→</span></a>
+    <a v-if="cartItems.length" class="primary-button cart-panel__checkout" href="#reservar" @click="cartOpen = false">Solicitar uma reserva <span aria-hidden="true">→</span></a>
+    <p v-if="cartItems.length" class="cart-panel__notice">A reserva não envia nem registra os itens da sacola.</p>
   </aside>
 
   <main>

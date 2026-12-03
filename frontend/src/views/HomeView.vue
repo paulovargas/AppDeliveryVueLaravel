@@ -7,10 +7,19 @@ const props = defineProps({
   onAddToCart: { type: Function, default: () => {} },
 })
 
+function localDateValue() {
+  const now = new Date()
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+}
+
 const menus = ref([])
 const selectedCategory = ref('Todas')
 const loading = ref(true)
 const errorMessage = ref('')
+const submittingReservation = ref(false)
+const reservationMessage = ref('')
+const reservationError = ref('')
+const reservation = ref({ name: '', phone: '', date: localDateValue(), time: '', quantity: 2 })
 const backendUrl = (import.meta.env.VITE_BACKEND_URL || 'http://localhost:8000').replace(/\/$/, '')
 
 const categories = computed(() => ['Todas', ...new Set(menus.value.map((menu) => menu.category).filter(Boolean))])
@@ -42,6 +51,28 @@ async function loadMenus() {
     errorMessage.value = 'Não foi possível carregar o cardápio agora. Confira sua conexão com a cozinha e tente novamente.'
   } finally {
     loading.value = false
+  }
+}
+
+async function submitReservation() {
+  submittingReservation.value = true
+  reservationMessage.value = ''
+  reservationError.value = ''
+
+  try {
+    await api.post('/reservations', {
+      name: reservation.value.name.trim(),
+      phone: reservation.value.phone.trim(),
+      dta_reservation: reservation.value.date,
+      hr_reservation: reservation.value.time,
+      qtd: String(reservation.value.quantity),
+    })
+    reservationMessage.value = 'Solicitação enviada! A equipe da cozinha recebeu seus dados de reserva.'
+    reservation.value = { name: '', phone: '', date: localDateValue(), time: '', quantity: 2 }
+  } catch {
+    reservationError.value = 'Não foi possível enviar sua solicitação agora. Confira sua conexão e tente novamente.'
+  } finally {
+    submittingReservation.value = false
   }
 }
 
@@ -136,6 +167,43 @@ onMounted(loadMenus)
           </div>
         </article>
       </div>
+    </section>
+
+    <section id="reservar" class="reservation-section" aria-labelledby="reservation-title">
+      <div class="reservation-section__intro">
+        <p class="eyebrow" style="color: var(--color-green)">Um lugar à mesa</p>
+        <h2 id="reservation-title">Reserve seu momento com a gente.</h2>
+        <p>Informe seus dados e o horário que prefere. Nossa equipe recebe sua solicitação de reserva.</p>
+        <p class="reservation-section__notice"><strong>Sobre sua sacola:</strong> esta versão registra reservas de atendimento. Os pratos e valores escolhidos no carrinho ainda não são enviados nem salvos pelo sistema.</p>
+      </div>
+      <form class="reservation-form" @submit.prevent="submitReservation">
+        <label class="form-field form-field--wide">
+          <span>Seu nome</span>
+          <input v-model="reservation.name" autocomplete="name" maxlength="255" required placeholder="Como podemos chamar você?">
+        </label>
+        <label class="form-field">
+          <span>Telefone</span>
+          <input v-model="reservation.phone" type="tel" autocomplete="tel" maxlength="20" pattern="[0-9+() .-]{8,20}" required placeholder="(11) 99999-9999">
+        </label>
+        <label class="form-field">
+          <span>Número de pessoas</span>
+          <input v-model.number="reservation.quantity" type="number" min="1" max="30" required>
+        </label>
+        <label class="form-field">
+          <span>Data</span>
+          <input v-model="reservation.date" type="date" :min="localDateValue()" required>
+        </label>
+        <label class="form-field">
+          <span>Horário</span>
+          <input v-model="reservation.time" type="time" required>
+        </label>
+        <button class="primary-button reservation-form__submit" type="submit" :disabled="submittingReservation">
+          {{ submittingReservation ? 'Enviando solicitação…' : 'Solicitar reserva' }}
+          <span v-if="!submittingReservation" aria-hidden="true">→</span>
+        </button>
+        <p v-if="reservationMessage" class="form-feedback form-feedback--success" role="status">{{ reservationMessage }}</p>
+        <p v-if="reservationError" class="form-feedback form-feedback--error" role="alert">{{ reservationError }}</p>
+      </form>
     </section>
   </div>
 </template>
